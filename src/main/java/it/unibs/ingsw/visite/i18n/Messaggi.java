@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.Month;
 import java.time.MonthDay;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
@@ -188,7 +189,17 @@ public final class Messaggi {
         if (periodo.equals(Periodo.TUTTO_L_ANNO)) {
             return t("fmt.tutto_l_anno");
         }
-        return giornoMese(periodo.inizio()) + " – " + giornoMese(periodo.fine());
+        MonthDay inizio = periodo.inizio();
+        MonthDay fine = periodo.fine();
+        boolean meseIntero = inizio.getDayOfMonth() == 1 && (fine.getDayOfMonth() == fine.getMonth().maxLength()
+                || fine.getMonth() == Month.FEBRUARY && fine.getDayOfMonth() == 28);
+        if (meseIntero) {
+            // "nov – feb" invece di "1 nov – 28 feb"
+            String da = inizio.getMonth().getDisplayName(TextStyle.SHORT, locale());
+            String a = fine.getMonth().getDisplayName(TextStyle.SHORT, locale());
+            return inizio.getMonth() == fine.getMonth() ? da : da + " – " + a;
+        }
+        return giornoMese(inizio) + " – " + giornoMese(fine);
     }
 
     /** Es. "1 h 30 min", "45 min", "2 h". */

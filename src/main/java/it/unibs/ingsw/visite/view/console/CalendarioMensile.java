@@ -60,12 +60,14 @@ public final class CalendarioMensile {
         return righe;
     }
 
-    private static String cella(int giorno, Marca marca, Stile stile, Simboli simboli) {
+    /** Un giorno della griglia, largo quattro caratteri: numero, contrassegno e spazio. */
+    public static String cella(int giorno, Marca marca, Stile stile, Simboli simboli) {
         String numero = String.format("%2d", giorno);
         return switch (marca) {
             case SELEZIONATO -> stile.verdeGrassetto(numero + simboli.spunta()) + " ";
             case SELEZIONABILE -> stile.grassetto(numero) + "  ";
-            case NON_SELEZIONABILE -> stile.grigio(numero) + "  ";
+            // senza colori il grigio non si vede: serve un contrassegno
+            case NON_SELEZIONABILE -> stile.attivo() ? stile.grigio(numero) + "  " : numero + simboli.inattivo() + " ";
             case PRECLUSO -> stile.rosso(numero + simboli.precluso()) + " ";
         };
     }

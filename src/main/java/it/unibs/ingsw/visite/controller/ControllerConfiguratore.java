@@ -117,7 +117,7 @@ public final class ControllerConfiguratore extends ControllerBase {
     // ------------------------------------------------------------------ consultazione
 
     private void luoghiETipi() {
-        vista.luoghiETipi(corpoDati().luoghiAttivi(), corpoDati()::tipiAttiviDi, corpoDati().tipiAttivi());
+        vista.luoghiETipi(corpoDati().luoghiAttivi(), corpoDati().tipiAttivi());
     }
 
     private void volontari() {
@@ -243,7 +243,7 @@ public final class ControllerConfiguratore extends ControllerBase {
     }
 
     private void associaVolontario() {
-        Optional<TipoVisita> tipo = scegli(t("modifica.scegli_tipo"), corpoDati().tipiAttivi(), this::descrivi, "tipi.nessuno");
+        Optional<TipoVisita> tipo = scegli(t("modifica.scegli_tipo"), corpoDati().tipiAttivi(), vista::descrivi, "tipi.nessuno");
         if (tipo.isPresent()) {
             BozzaCorpoDati bozza = servizi.corpoDati().nuovaModifica();
             editor.associaVolontari(bozza, tipo.get());
@@ -267,13 +267,12 @@ public final class ControllerConfiguratore extends ControllerBase {
     }
 
     private void rimuoviTipo() {
-        scegli(t("modifica.rimuovi_tipo"), corpoDati().tipiAttivi(), this::descrivi, "tipi.nessuno")
+        scegli(t("modifica.rimuovi_tipo"), corpoDati().tipiAttivi(), vista::descrivi, "tipi.nessuno")
                 .ifPresent(tv -> rimuovi(servizi.corpoDati().effettiRimozione(tv)));
     }
 
     private void rimuoviVolontario() {
-        Function<Volontario, String> etichetta = v -> v.username() + "  " + console.stile().attenuato(
-                corpoDati().tipiAttiviDi(v).stream().map(TipoVisita::titolo).collect(Collectors.joining(", ")));
+        Function<Volontario, String> etichetta = v -> vista.descrivi(v, corpoDati().tipiAttiviDi(v));
         scegli(t("modifica.rimuovi_volontario"), servizi.sistema().utenti().volontariAttivi(), etichetta, "volontari.nessuno")
                 .ifPresent(v -> rimuovi(servizi.corpoDati().effettiRimozione(v)));
     }
@@ -286,10 +285,6 @@ public final class ControllerConfiguratore extends ControllerBase {
         }
         servizi.corpoDati().rimuovi(effetti);
         vista.successo("rimozione.fatta");
-    }
-
-    private String descrivi(TipoVisita tipo) {
-        return tipo.titolo() + "  " + console.stile().attenuato(tipo.luogo().nome());
     }
 
     // ------------------------------------------------------------------ account

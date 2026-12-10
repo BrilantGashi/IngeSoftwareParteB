@@ -17,8 +17,6 @@ public final class ServizioAccesso {
     public static final String USERNAME_INIZIALE = "admin";
     public static final String PASSWORD_INIZIALE = "admin";
 
-    public static final int MIN_PASSWORD = 4;
-    public static final int MAX_PASSWORD = 64;
 
     private final Sistema sistema;
     private final Persistenza persistenza;
@@ -63,7 +61,7 @@ public final class ServizioAccesso {
     public Fruitore registraFruitore(String username, String password) {
         String u = Validazione.username(username);
         sistema.utenti().verificaUsernameLibero(u);
-        validaPassword(password);
+        Validazione.password(password);
         Fruitore fruitore = new Fruitore(0, u, cifratore.cifra(password), true, false);
         persistenza.database().inTransazione(c -> persistenza.utenti().inserisci(c, fruitore));
         sistema.utenti().aggiungi(fruitore);
@@ -74,7 +72,7 @@ public final class ServizioAccesso {
     public Configuratore creaConfiguratore(String username, String passwordIniziale) {
         String u = Validazione.username(username);
         sistema.utenti().verificaUsernameLibero(u);
-        validaPassword(passwordIniziale);
+        Validazione.password(passwordIniziale);
         Configuratore nuovo = new Configuratore(0, u, cifratore.cifra(passwordIniziale), true, true);
         persistenza.database().inTransazione(c -> persistenza.utenti().inserisci(c, nuovo));
         sistema.utenti().aggiungi(nuovo);
@@ -89,7 +87,7 @@ public final class ServizioAccesso {
 
     /** @post !utente.cambioPasswordRichiesto() */
     public void cambiaPassword(Utente utente, String nuova) {
-        validaPassword(nuova);
+        Validazione.password(nuova);
         if (cifratore.verifica(nuova, utente.passwordHash())) {
             throw new EccezioneDominio("err.password.uguale");
         }
@@ -97,14 +95,5 @@ public final class ServizioAccesso {
         persistenza.database().inTransazione(c -> persistenza.utenti().aggiornaPassword(c, utente, hash, false));
         utente.impostaPassword(hash, false);
         assert !utente.cambioPasswordRichiesto();
-    }
-
-    public static void validaPassword(String password) {
-        if (password == null || password.length() < MIN_PASSWORD || password.length() > MAX_PASSWORD) {
-            throw new EccezioneDominio("err.password.lunghezza", MIN_PASSWORD, MAX_PASSWORD);
-        }
-        if (!password.equals(password.strip())) {
-            throw new EccezioneDominio("err.password.spazi");
-        }
     }
 }

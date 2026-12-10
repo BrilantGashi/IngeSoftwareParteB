@@ -11,6 +11,8 @@ public final class Validazione {
     public static final int MAX_DESCRIZIONE = 1000;
     public static final int MIN_USERNAME = 3;
     public static final int MAX_USERNAME = 30;
+    public static final int MIN_PASSWORD = 4;
+    public static final int MAX_PASSWORD = 64;
 
     private static final Pattern USERNAME = Pattern.compile("[a-z0-9._-]+");
     private static final Pattern SPAZI = Pattern.compile("\\s+");
@@ -49,6 +51,17 @@ public final class Validazione {
             throw new EccezioneDominio("err.username.formato", MIN_USERNAME, MAX_USERNAME);
         }
         return u;
+    }
+
+    /** Verifica che la password abbia una lunghezza accettabile e non inizi o finisca con spazi. */
+    public static String password(String valore) {
+        if (valore == null || valore.length() < MIN_PASSWORD || valore.length() > MAX_PASSWORD) {
+            throw new EccezioneDominio("err.password.lunghezza", MIN_PASSWORD, MAX_PASSWORD);
+        }
+        if (!valore.equals(valore.strip())) {
+            throw new EccezioneDominio("err.password.spazi");
+        }
+        return valore;
     }
 
     public static String normalizzaUsername(String valore) {

@@ -105,16 +105,27 @@ public final class BozzaCorpoDati {
 
     /** Crea l'account di un nuovo volontario: lo username non deve essere già in uso. */
     public Volontario nuovoVolontario(String username, String passwordIniziale) {
+        String u = verificaNuovoUsername(username);
+        String password = passwordIniziale == null || passwordIniziale.isBlank() ? u : passwordIniziale;
+        Validazione.password(password);
+        Volontario volontario = new Volontario(0, u, cifratore.cifra(password), true, cambioPasswordVolontari);
+        nuoviVolontari.put(u, volontario);
+        return volontario;
+    }
+
+    /**
+     * Verifica che lo username di un nuovo volontario sia ben formato e non ancora usato,
+     * né nel sistema né nella bozza.
+     *
+     * @return lo username normalizzato
+     */
+    public String verificaNuovoUsername(String username) {
         String u = Validazione.username(username);
         if (nuoviVolontari.containsKey(u)) {
             throw new EccezioneDominio("err.username.gia_in_uso", u);
         }
         sistema.utenti().verificaUsernameLibero(u);
-        String password = passwordIniziale == null || passwordIniziale.isBlank() ? u : passwordIniziale;
-        ServizioAccesso.validaPassword(password);
-        Volontario volontario = new Volontario(0, u, cifratore.cifra(password), true, cambioPasswordVolontari);
-        nuoviVolontari.put(u, volontario);
-        return volontario;
+        return u;
     }
 
     /**

@@ -116,7 +116,9 @@ public final class Applicazione {
             new ControllerApplicazione(new Contesto(console, servizi, configurazione.debug()), scenarioDemo).avvia();
             return OK;
         } catch (FineInputException e) {
+            // input terminato (Ctrl+D o fine del file rediretto): si esce come con "Esci"
             console.riga();
+            vista.arrivederci();
             return OK;
         } catch (RuntimeException e) {
             if (e instanceof Localizzabile localizzabile) {

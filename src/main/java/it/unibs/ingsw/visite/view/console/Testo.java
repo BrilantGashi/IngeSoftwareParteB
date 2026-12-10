@@ -1,13 +1,25 @@
 package it.unibs.ingsw.visite.view.console;
 
+import java.nio.charset.CharsetEncoder;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 /** Utilità per misurare, allineare e spezzare testo che può contenere sequenze di stile ANSI. */
 public final class Testo {
 
     private static final Pattern ANSI = Pattern.compile("\u001B\\[[0-9;]*m");
+    private static final char SPAZIO_INDIVISIBILE = '\u00A0';
+
+    /** Sostituti ASCII, carattere per carattere, dei simboli tipografici più comuni nei testi. */
+    private static final Map<Integer, Character> SOSTITUTI = Map.ofEntries(
+            Map.entry((int) '·', '-'), Map.entry((int) '…', '.'), Map.entry((int) '–', '-'),
+            Map.entry((int) '—', '-'), Map.entry((int) '«', '"'), Map.entry((int) '»', '"'),
+            Map.entry((int) '“', '"'), Map.entry((int) '”', '"'), Map.entry((int) '‘', '\''),
+            Map.entry((int) '’', '\''), Map.entry((int) '×', 'x'), Map.entry((int) '€', 'E'),
+            Map.entry((int) SPAZIO_INDIVISIBILE, ' '));
 
     private Testo() {
     }
@@ -52,15 +64,27 @@ public final class Testo {
         return testo.substring(0, testo.offsetByCodePoints(0, caratteri));
     }
 
-    /** Spezza un testo semplice in righe di al più {@code larghezza} caratteri, senza dividere le parole. */
+    /**
+     * Spezza un testo semplice in righe di al più {@code larghezza} caratteri, andando a capo tra le
+     * parole; solo una parola più lunga dell'intera riga viene divisa.
+     */
     public static List<String> aCapo(String testo, int larghezza) {
+        int limite = Math.max(1, larghezza);
         List<String> righe = new ArrayList<>();
         StringBuilder riga = new StringBuilder();
         for (String parola : testo.strip().split("\\s+")) {
             if (parola.isEmpty()) {
                 continue;
             }
-            if (riga.length() > 0 && larghezza(riga.toString()) + 1 + larghezza(parola) > larghezza) {
+            while (larghezza(parola) > limite) {
+                if (riga.length() > 0) {
+                    righe.add(riga.toString());
+                    riga.setLength(0);
+                }
+                righe.add(primi(parola, limite));
+                parola = parola.substring(parola.offsetByCodePoints(0, limite));
+            }
+            if (riga.length() > 0 && larghezza(riga.toString()) + 1 + larghezza(parola) > limite) {
                 righe.add(riga.toString());
                 riga.setLength(0);
             }
@@ -73,6 +97,34 @@ public final class Testo {
             righe.add(riga.toString());
         }
         return righe;
+    }
+
+    /**
+     * Rende il testo stampabile con una codifica limitata (es. ASCII): ogni carattere non codificabile
+     * diventa un solo carattere sostitutivo ("è" → "e", "«" → '"'), così le colonne restano allineate.
+     */
+    public static String traslittera(String testo, CharsetEncoder codifica) {
+        if (codifica.canEncode(testo)) {
+            return testo;
+        }
+        StringBuilder sb = new StringBuilder(testo.length());
+        testo.codePoints().forEach(cp -> {
+            String carattere = new String(Character.toChars(cp));
+            if (codifica.canEncode(carattere)) {
+                sb.append(carattere);
+            } else if (SOSTITUTI.containsKey(cp)) {
+                sb.append(SOSTITUTI.get(cp));
+            } else {
+                String base = Normalizer.normalize(carattere, Normalizer.Form.NFD).substring(0, 1);
+                sb.append(codifica.canEncode(base) ? base : "?");
+            }
+        });
+        return sb.toString();
+    }
+
+    /** Il testo non verrà spezzato andando a capo: gli spazi diventano indivisibili. */
+    public static String indivisibile(String testo) {
+        return testo.replace(' ', SPAZIO_INDIVISIBILE);
     }
 
     /** Prima lettera maiuscola (i nomi dei mesi e dei giorni in italiano sono minuscoli). */

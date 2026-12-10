@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit;
 /** Rileva le capacità del terminale: codifica dei caratteri, colori ANSI, larghezza. */
 public final class AmbienteTerminale {
 
-    public static final int LARGHEZZA_PREDEFINITA = 100;
+    public static final int LARGHEZZA_PREDEFINITA = 120;
     private static final int LARGHEZZA_MINIMA = 60;
     private static final int LARGHEZZA_MASSIMA = 160;
     private static final String CARATTERI_UNICODE = "╭─╮│╰╯├┤┬┴┼•›→✔✘●○▶…×█╗═";
@@ -81,7 +81,7 @@ public final class AmbienteTerminale {
         return true;
     }
 
-    /** Larghezza del terminale: variabile COLUMNS, poi {@code stty size}, altrimenti 100 colonne. */
+    /** Larghezza del terminale: variabile COLUMNS, poi {@code stty size}, altrimenti 120 colonne. */
     public static int larghezza(Map<String, String> ambiente) {
         Integer colonne = intero(ambiente.get("COLUMNS"));
         if (colonne == null && interattivo() && !windows()) {

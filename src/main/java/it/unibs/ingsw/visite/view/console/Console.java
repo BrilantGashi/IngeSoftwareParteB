@@ -123,23 +123,51 @@ public final class Console {
 
     public void elenco(List<String> voci) {
         for (String voce : voci) {
-            scrivi(stile.ciano(simboli.punto()) + " " + voce);
+            righe(conRientro(stile.ciano(simboli.punto()) + " ", voce, larghezzaUtile()));
         }
+    }
+
+    /**
+     * Testo preceduto da un prefisso (un punto elenco, un numero): se è troppo lungo va a capo,
+     * allineato dopo il prefisso. Andando a capo il testo perde lo stile.
+     */
+    private List<String> conRientro(String prefisso, String testo, int larghezza) {
+        int rientro = Testo.larghezza(prefisso);
+        int spazio = Math.max(10, larghezza - rientro);
+        if (Testo.larghezza(testo) <= spazio) {
+            return List.of(prefisso + testo);
+        }
+        List<String> righe = Testo.aCapo(Testo.senzaStile(testo), spazio);
+        List<String> out = new ArrayList<>();
+        for (int i = 0; i < righe.size(); i++) {
+            out.add((i == 0 ? prefisso : " ".repeat(rientro)) + righe.get(i));
+        }
+        return out;
     }
 
     /** Coppie etichetta/valore allineate; i valori lunghi vanno a capo. */
     public void proprieta(List<Map.Entry<String, String>> coppie) {
+        righeProprieta(coppie, larghezzaUtile()).forEach(this::scrivi);
+    }
+
+    /**
+     * Righe di coppie etichetta/valore larghe al più {@code larghezza} caratteri, per esempio da
+     * mettere in un riquadro. Un'etichetta vuota continua la voce precedente.
+     */
+    public List<String> righeProprieta(List<Map.Entry<String, String>> coppie, int larghezza) {
         int colonna = coppie.stream().mapToInt(e -> Testo.larghezza(e.getKey())).max().orElse(0);
-        int spazioValore = Math.max(20, larghezzaUtile() - colonna - 2);
+        int spazioValore = Math.max(20, larghezza - colonna - 2);
+        List<String> out = new ArrayList<>();
         for (Map.Entry<String, String> coppia : coppie) {
             String etichetta = stile.attenuato(Testo.adatta(coppia.getKey(), colonna, Allineamento.SINISTRA, ""));
             String valore = coppia.getValue();
             List<String> righe = Testo.larghezza(valore) <= spazioValore
                     ? List.of(valore) : Testo.aCapo(Testo.senzaStile(valore), spazioValore);
             for (int i = 0; i < righe.size(); i++) {
-                scrivi((i == 0 ? etichetta : " ".repeat(colonna)) + "  " + righe.get(i));
+                out.add((i == 0 ? etichetta : " ".repeat(colonna)) + "  " + righe.get(i));
             }
         }
+        return out;
     }
 
     public void tabella(Tabella tabella) {
@@ -273,7 +301,7 @@ public final class Console {
 
     public LocalTime chiediOra(String domanda) {
         while (true) {
-            Optional<LocalTime> ora = ora(leggi(domanda + " " + stile.attenuato(msg.t("input.formato_ora"))));
+            Optional<LocalTime> ora = ora(leggi(domanda + " " + stile.attenuato(msg.t("input.formato_ora")) + ":"));
             if (ora.isPresent()) {
                 return ora.get();
             }
@@ -283,7 +311,7 @@ public final class Console {
 
     public MonthDay chiediGiornoMese(String domanda) {
         while (true) {
-            Optional<MonthDay> giorno = giornoMese(leggi(domanda + " " + stile.attenuato(msg.t("input.formato_giorno_mese"))));
+            Optional<MonthDay> giorno = giornoMese(leggi(domanda + " " + stile.attenuato(msg.t("input.formato_giorno_mese")) + ":"));
             if (giorno.isPresent()) {
                 return giorno.get();
             }
@@ -319,7 +347,8 @@ public final class Console {
         }
         int cifre = String.valueOf(opzioni.size()).length();
         for (int i = 0; i < opzioni.size(); i++) {
-            scrivi(MARGINE + stile.cianoGrassetto(numero(i + 1, cifre)) + "  " + etichetta.apply(opzioni.get(i)));
+            righe(conRientro(MARGINE + stile.cianoGrassetto(numero(i + 1, cifre)) + "  ",
+                    etichetta.apply(opzioni.get(i)), larghezzaUtile()));
         }
         scrivi(MARGINE + stile.attenuato(numero(0, cifre) + "  " + msg.t("input.voce_annulla")));
         int scelta = chiediIntero(domanda, 0, opzioni.size());
@@ -334,7 +363,7 @@ public final class Console {
         boolean gruppi = false;
         for (Menu.Elemento elemento : menu.elementi()) {
             if (elemento instanceof Menu.Gruppo gruppo) {
-                if (gruppi) {
+                if (!contenuto.isEmpty()) {
                     contenuto.add("");
                 }
                 gruppi = true;
@@ -343,9 +372,19 @@ public final class Console {
                 Menu.Voce voce = ev.voce();
                 voci.add(voce);
                 String marcatore = voce.evidenziata() ? stile.gialloGrassetto(simboli.corrente()) : " ";
+                String prefisso = marcatore + " " + stile.cianoGrassetto(numero(voci.size(), cifre)) + "  ";
                 String etichetta = voce.evidenziata() ? stile.grassetto(voce.etichetta()) : voce.etichetta();
-                String nota = voce.nota() == null ? "" : "  " + stile.attenuato(voce.nota());
-                contenuto.add(marcatore + " " + stile.cianoGrassetto(numero(voci.size(), cifre)) + "  " + etichetta + nota);
+                String nota = voce.nota() == null ? ""
+                        : stile.attivo() ? stile.attenuato(voce.nota()) : "(" + voce.nota() + ")";
+                int interno = larghezzaUtile() - 4;
+                String completa = nota.isEmpty() ? etichetta : etichetta + "  " + nota;
+                if (nota.isEmpty() || Testo.larghezza(prefisso + completa) <= interno) {
+                    contenuto.addAll(conRientro(prefisso, completa, interno));
+                } else {
+                    // la nota non ci sta accanto alla voce: va sulla riga sotto
+                    contenuto.addAll(conRientro(prefisso, etichetta, interno));
+                    contenuto.addAll(conRientro(" ".repeat(Testo.larghezza(prefisso)), nota, interno));
+                }
             }
         }
         if (gruppi) {

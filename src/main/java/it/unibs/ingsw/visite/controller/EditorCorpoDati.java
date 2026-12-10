@@ -101,7 +101,7 @@ final class EditorCorpoDati extends ControllerBase {
             List<Volontario> disponibili = bozza.volontariDisponibili().stream()
                     .filter(v -> !bozza.associato(tipo, v))
                     .toList();
-            SceltaVolontario scelta = vista.chiediVolontario(tipo.titolo(), disponibili);
+            SceltaVolontario scelta = vista.chiediVolontario(tipo.titolo(), disponibili, bozza::verificaNuovoUsername);
             Volontario volontario;
             if (scelta instanceof Esistente esistente) {
                 volontario = esistente.volontario();

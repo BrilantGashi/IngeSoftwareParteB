@@ -25,13 +25,14 @@ public record Simboli(
         String corrente,
         String ellissi,
         String precluso,
+        String inattivo,
         boolean unicode) {
 
     public static final Simboli UNICODE = new Simboli(
             "╭", "╮", "╰", "╯", "─", "│", "├", "┤", "┬", "┴", "┼",
-            "•", "›", "→", "✔", "✘", "!", "•", "●", "○", "▶", "…", "×", true);
+            "•", "›", "→", "✔", "✘", "!", "•", "●", "○", "▶", "…", "×", "·", true);
 
     public static final Simboli ASCII = new Simboli(
             "+", "+", "+", "+", "-", "|", "+", "+", "+", "+", "+",
-            "*", ">", "->", "+", "x", "!", "*", "*", "o", ">", "...", "x", false);
+            "*", ">", "->", "+", "x", "!", "*", "*", "o", ">", "...", "x", ".", false);
 }

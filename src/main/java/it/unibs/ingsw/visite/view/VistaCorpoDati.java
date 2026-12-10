@@ -2,6 +2,7 @@ package it.unibs.ingsw.visite.view;
 
 import it.unibs.ingsw.visite.model.Comune;
 import it.unibs.ingsw.visite.model.DatiTipoVisita;
+import it.unibs.ingsw.visite.model.EccezioneDominio;
 import it.unibs.ingsw.visite.model.Indirizzo;
 import it.unibs.ingsw.visite.model.Luogo;
 import it.unibs.ingsw.visite.model.Periodo;
@@ -13,6 +14,7 @@ import it.unibs.ingsw.visite.service.BozzaCorpoDati;
 import it.unibs.ingsw.visite.service.DatiIniziali;
 import it.unibs.ingsw.visite.view.console.Console;
 import it.unibs.ingsw.visite.view.console.Tabella;
+import it.unibs.ingsw.visite.view.console.Testo;
 
 import java.time.DayOfWeek;
 import java.time.LocalTime;
@@ -25,6 +27,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.SortedSet;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 /** Moduli di inserimento di luoghi, tipi di visita e volontari, e riepiloghi del corpo dati. */
@@ -99,7 +102,7 @@ public final class VistaCorpoDati extends VistaBase {
         console.scrivi(t("form.tipo.giorni"));
         DayOfWeek[] giorni = DayOfWeek.values();
         for (int i = 0; i < giorni.length; i++) {
-            console.scrivi(Console.MARGINE + stile().cianoGrassetto(Integer.toString(i + 1)) + "  " + msg().giorno(giorni[i]));
+            console.scrivi(Console.MARGINE + stile().cianoGrassetto(Integer.toString(i + 1)) + "  " + Testo.maiuscolaIniziale(msg().giorno(giorni[i])));
         }
         SortedSet<Integer> scelti = console.chiediSelezione(t("input.selezione_multipla"), 1, giorni.length);
         Set<DayOfWeek> giorniScelti = EnumSet.noneOf(DayOfWeek.class);
@@ -126,7 +129,14 @@ public final class VistaCorpoDati extends VistaBase {
     }
 
     /** @param disponibili volontari che si possono ancora associare al tipo di visita */
-    public SceltaVolontario chiediVolontario(String titoloTipo, List<Volontario> disponibili) {
+    /**
+     * Chiede quale volontario associare: uno esistente oppure uno nuovo.
+     *
+     * @param verificaUsername controlla subito lo username di un nuovo volontario (formato e
+     *                         disponibilità), così l'errore emerge prima di chiedere la password
+     */
+    public SceltaVolontario chiediVolontario(String titoloTipo, List<Volontario> disponibili,
+                                             Consumer<String> verificaUsername) {
         console.sezione(t("form.volontario.titolo", titoloTipo));
         if (!disponibili.isEmpty()) {
             console.scrivi(t("form.volontario.come"));
@@ -138,7 +148,16 @@ public final class VistaCorpoDati extends VistaBase {
             }
         }
         nota("form.volontario.regole", Validazione.MIN_USERNAME, Validazione.MAX_USERNAME);
-        String username = console.chiediTesto(t("form.volontario.username"));
+        String username;
+        while (true) {
+            username = console.chiediTesto(t("form.volontario.username"));
+            try {
+                verificaUsername.accept(username);
+                break;
+            } catch (EccezioneDominio e) {
+                errore(e);
+            }
+        }
         String password = console.chiediTestoFacoltativo(t("form.volontario.password")).orElse("");
         return new Nuovo(username, password);
     }
@@ -206,27 +225,11 @@ public final class VistaCorpoDati extends VistaBase {
                 Map.entry(t("riepilogo.tipi"), Integer.toString(dati.numeroTipi())),
                 Map.entry(t("riepilogo.volontari"), Long.toString(dati.numeroVolontari()))));
         console.riga();
-        Tabella tabella = new Tabella().colonnaComprimibile(t("col.luogo")).colonna(t("col.comune"))
-                .colonnaComprimibile(t("col.tipi_visita"));
+        Tabella tabella = new Tabella().colonnaTesto(t("col.luogo")).colonna(t("col.comune"))
+                .colonnaTesto(t("col.tipi_visita"));
         for (DatiIniziali.Luogo luogo : dati.luoghi()) {
             tabella.riga(luogo.nome(), luogo.comune(),
                     luogo.tipi().stream().map(tv -> tv.dati().titolo()).collect(Collectors.joining(", ")));
-        }
-        console.tabella(tabella);
-    }
-
-    public void luoghi(List<Luogo> luoghi, java.util.function.Function<Luogo, List<TipoVisita>> tipiDi) {
-        if (luoghi.isEmpty()) {
-            nota("luoghi.nessuno");
-            return;
-        }
-        Tabella tabella = new Tabella()
-                .colonnaComprimibile(t("col.luogo"))
-                .colonnaComprimibile(t("col.indirizzo"))
-                .colonnaComprimibile(t("col.tipi_visita"));
-        for (Luogo luogo : luoghi) {
-            tabella.riga(luogo.nome(), luogo.indirizzo().formatta(),
-                    tipiDi.apply(luogo).stream().map(TipoVisita::titolo).collect(Collectors.joining(", ")));
         }
         console.tabella(tabella);
     }

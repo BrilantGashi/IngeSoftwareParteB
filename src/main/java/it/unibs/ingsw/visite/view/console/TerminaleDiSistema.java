@@ -9,6 +9,7 @@ import java.io.InputStreamReader;
 import java.io.PrintStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.Charset;
+import java.nio.charset.CharsetEncoder;
 
 /**
  * Terminale reale: legge da {@link System#console()} quando disponibile (password nascoste),
@@ -19,12 +20,14 @@ public final class TerminaleDiSistema implements Terminale {
     private final Console console;
     private final BufferedReader ingresso;
     private final PrintStream uscita;
+    private final CharsetEncoder codifica;
 
     public TerminaleDiSistema(Charset codificaUscita) {
         this.console = AmbienteTerminale.interattivo() ? System.console() : null;
         this.ingresso = console != null ? null
                 : new BufferedReader(new InputStreamReader(System.in, AmbienteTerminale.charsetIngresso()));
         this.uscita = new PrintStream(new FileOutputStream(FileDescriptor.out), true, codificaUscita);
+        this.codifica = codificaUscita.newEncoder();
     }
 
     @Override
@@ -61,7 +64,7 @@ public final class TerminaleDiSistema implements Terminale {
 
     @Override
     public void scrivi(String testo) {
-        uscita.print(testo);
+        uscita.print(Testo.traslittera(testo, codifica));
         uscita.flush();
     }
 }

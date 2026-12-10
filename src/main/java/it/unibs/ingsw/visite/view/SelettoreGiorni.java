@@ -79,6 +79,10 @@ public final class SelettoreGiorni extends VistaBase {
         }
     }
 
+    private String esempio(Marca marca) {
+        return CalendarioMensile.cella(12, marca, stile(), console.simboli()).stripTrailing() + " ";
+    }
+
     /** Calendario in sola lettura. */
     public void mostra(YearMonth mese, Set<LocalDate> selezionabili, Set<LocalDate> precluse,
                        Set<LocalDate> selezionati, String legendaSelezionato) {
@@ -93,11 +97,23 @@ public final class SelettoreGiorni extends VistaBase {
         }, msg().locale(), stile(), console.simboli());
         console.riga();
         console.riquadro(Testo.maiuscolaIniziale(msg().mese(mese)), righe);
-        String legenda = stile().verdeGrassetto("12" + console.simboli().spunta()) + " " + legendaSelezionato
-                + "   " + stile().grassetto("12") + " " + t("selettore.legenda.selezionabile")
-                + "   " + stile().grigio("12") + " " + t("selettore.legenda.non_selezionabile")
-                + "   " + stile().rosso("12" + console.simboli().precluso()) + " " + t("selettore.legenda.preclusa");
-        console.scrivi(legenda);
+        // la legenda spiega solo i contrassegni che compaiono davvero nel mese
+        List<String> legenda = new ArrayList<>();
+        legenda.add(esempio(Marca.SELEZIONATO) + legendaSelezionato);
+        boolean tuttiSelezionabili = true;
+        boolean conPrecluse = false;
+        for (LocalDate d = mese.atDay(1); !d.isAfter(mese.atEndOfMonth()); d = d.plusDays(1)) {
+            conPrecluse |= precluse.contains(d) && !selezionati.contains(d);
+            tuttiSelezionabili &= selezionabili.contains(d) || precluse.contains(d);
+        }
+        if (!tuttiSelezionabili) {
+            legenda.add(esempio(Marca.SELEZIONABILE) + t("selettore.legenda.selezionabile"));
+            legenda.add(esempio(Marca.NON_SELEZIONABILE) + t("selettore.legenda.non_selezionabile"));
+        }
+        if (conPrecluse) {
+            legenda.add(esempio(Marca.PRECLUSO) + t("selettore.legenda.preclusa"));
+        }
+        console.scrivi(String.join("  ", legenda));
         console.scrivi(stile().attenuato(t("selettore.conteggio", selezionati.size(), selezionabili.size())));
     }
 }

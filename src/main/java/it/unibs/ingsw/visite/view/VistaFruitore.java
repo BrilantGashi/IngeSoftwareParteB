@@ -7,8 +7,11 @@ import it.unibs.ingsw.visite.view.console.Console;
 import it.unibs.ingsw.visite.view.console.Tabella;
 import it.unibs.ingsw.visite.view.console.Testo;
 
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -22,7 +25,7 @@ public final class VistaFruitore extends VistaBase {
 
     public void programma(List<Visita> visite) {
         console.sezione(t("fruitore.programma.titolo"));
-        visite(visite, false);
+        visite(visite, EnumSet.of(ColonnaVisite.LUOGO, ColonnaVisite.STATO));
     }
 
     public void raccoltaChiusa() {
@@ -35,7 +38,7 @@ public final class VistaFruitore extends VistaBase {
 
     public Optional<Visita> scegliVisitaDaPrenotare(YearMonth mese, List<Visita> visite) {
         console.sezione(t("fruitore.prenota.titolo", mese));
-        return scegliVisita(visite, false);
+        return scegliVisita(visite, EnumSet.of(ColonnaVisite.LUOGO));
     }
 
     /** Scheda con tutti i dettagli utili prima di iscriversi. */
@@ -53,11 +56,7 @@ public final class VistaFruitore extends VistaBase {
                 Map.entry(t("dettaglio.biglietto"), msg().siNo(tipo.bigliettoNecessario())),
                 Map.entry(t("dettaglio.posti"), t("dettaglio.posti_valore", visita.postiLiberi(), tipo.maxPartecipanti(),
                         tipo.minPartecipanti())));
-        int colonna = dati.stream().mapToInt(e -> Testo.larghezza(e.getKey())).max().orElse(0);
-        for (Map.Entry<String, String> e : dati) {
-            righe.add(stile().attenuato(Testo.adatta(e.getKey(), colonna,
-                    it.unibs.ingsw.visite.view.console.Allineamento.SINISTRA, "")) + "  " + e.getValue());
-        }
+        righe.addAll(console.righeProprieta(dati, console.larghezzaUtile() - 4));
         console.riga();
         console.riquadro(tipo.titolo(), righe);
     }
@@ -80,7 +79,7 @@ public final class VistaFruitore extends VistaBase {
             nota("fruitore.iscrizioni.nessuna");
             return;
         }
-        console.tabella(tabellaIscrizioni(iscrizioni, false));
+        console.tabella(tabellaIscrizioni(ordinate(iscrizioni), false));
     }
 
     public Optional<Iscrizione> scegliIscrizioneDaDisdire(List<Iscrizione> iscrizioni) {
@@ -89,33 +88,43 @@ public final class VistaFruitore extends VistaBase {
             nota("fruitore.disdici.nessuna");
             return Optional.empty();
         }
-        console.tabella(tabellaIscrizioni(iscrizioni, true));
-        int scelta = console.chiediIntero(t("input.numero_o_zero"), 0, iscrizioni.size());
-        return scelta == 0 ? Optional.empty() : Optional.of(iscrizioni.get(scelta - 1));
+        List<Iscrizione> elenco = ordinate(iscrizioni);
+        console.tabella(tabellaIscrizioni(elenco, true));
+        int scelta = console.chiediIntero(t("input.numero_o_zero"), 0, elenco.size());
+        return scelta == 0 ? Optional.empty() : Optional.of(elenco.get(scelta - 1));
     }
 
+    /** Iscrizioni in ordine cronologico, come per le visite. */
+    private static List<Iscrizione> ordinate(List<Iscrizione> iscrizioni) {
+        return iscrizioni.stream().sorted(Comparator.comparing(Iscrizione::visita, CRONOLOGICO)).toList();
+    }
+
+    /** Agenda delle iscrizioni (già ordinate), raggruppate per giorno. */
     private Tabella tabellaIscrizioni(List<Iscrizione> iscrizioni, boolean numerata) {
         Tabella tabella = new Tabella();
         if (numerata) {
             tabella.colonnaNumerica("#");
         }
-        tabella.colonna(t("col.codice")).colonna(t("col.data")).colonna(t("col.orario"))
-                .colonnaComprimibile(t("col.visita")).colonnaComprimibile(t("col.luogo"))
-                .colonnaNumerica(t("col.persone")).colonna(t("col.stato"));
+        tabella.colonna(t("col.orario")).colonnaTesto(t("col.visita")).colonnaTesto(t("col.luogo"))
+                .colonnaNumerica(t("col.persone")).colonna(t("col.stato")).colonna(t("col.codice"));
         int n = 0;
+        LocalDate giorno = null;
         for (Iscrizione i : iscrizioni) {
             Visita v = i.visita();
+            if (!v.data().equals(giorno)) {
+                giorno = v.data();
+                tabella.gruppo(stile().grassetto(Testo.maiuscolaIniziale(msg().dataLunga(giorno))));
+            }
             List<String> celle = new ArrayList<>();
             if (numerata) {
                 celle.add(Integer.toString(++n));
             }
-            celle.add(i.codice());
-            celle.add(msg().data(v.data()));
             celle.add(orario(v.tipo()));
             celle.add(v.tipo().titolo());
             celle.add(v.luogo().nome());
             celle.add(Integer.toString(i.numeroPersone()));
             celle.add(etichetta(v.stato()));
+            celle.add(stile().giallo(i.codice()));
             tabella.riga(celle);
         }
         return tabella;

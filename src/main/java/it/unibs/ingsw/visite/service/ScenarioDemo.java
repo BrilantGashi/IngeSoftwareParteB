@@ -6,6 +6,7 @@ import it.unibs.ingsw.visite.model.Visita;
 import it.unibs.ingsw.visite.model.Volontario;
 
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
@@ -50,7 +51,7 @@ public final class ScenarioDemo {
         LocalDate oggi = servizi.ciclo().oggi();
         for (Visita visita : piano) {
             for (Fruitore fruitore : fruitori) {
-                if (random.nextInt(100) < 30 && visita.prenotabile(oggi)) {
+                if (random.nextInt(100) < 18 && visita.prenotabile(oggi)) {
                     int persone = 1 + random.nextInt(Math.min(max, visita.postiLiberi()));
                     try {
                         servizi.iscrizioni().iscrivi(fruitore, visita, persone);
@@ -58,6 +59,20 @@ public final class ScenarioDemo {
                         // posti esauriti nel frattempo: si passa alla visita successiva
                     }
                 }
+            }
+        }
+        // una visita al completo, per vedere anche lo stato "completa"
+        piano.stream()
+                .filter(v -> v.prenotabile(oggi))
+                .filter(v -> fruitori.stream().filter(f -> v.iscrizioneDi(f).isEmpty()).count() * max >= v.postiLiberi())
+                .min(Comparator.comparingInt(Visita::postiLiberi))
+                .ifPresent(v -> riempi(v, fruitori, max));
+    }
+
+    private void riempi(Visita visita, List<Fruitore> fruitori, int max) {
+        for (Fruitore fruitore : fruitori) {
+            if (visita.postiLiberi() > 0 && visita.iscrizioneDi(fruitore).isEmpty()) {
+                servizi.iscrizioni().iscrivi(fruitore, visita, Math.min(max, visita.postiLiberi()));
             }
         }
     }

@@ -2,9 +2,9 @@ package it.unibs.ingsw.visite.view;
 
 import it.unibs.ingsw.visite.i18n.Lingua;
 import it.unibs.ingsw.visite.model.CicloMensile;
+import it.unibs.ingsw.visite.model.EccezioneDominio;
 import it.unibs.ingsw.visite.model.Utente;
 import it.unibs.ingsw.visite.model.Validazione;
-import it.unibs.ingsw.visite.service.ServizioAccesso;
 import it.unibs.ingsw.visite.view.console.Allineamento;
 import it.unibs.ingsw.visite.view.console.Console;
 import it.unibs.ingsw.visite.view.console.Testo;
@@ -56,16 +56,25 @@ public final class VistaAccesso extends VistaBase {
 
     public Credenziali chiediRegistrazione() {
         console.sezione(t("registrazione.titolo"));
-        nota("registrazione.regole", Validazione.MIN_USERNAME, Validazione.MAX_USERNAME, ServizioAccesso.MIN_PASSWORD);
+        nota("registrazione.regole", Validazione.MIN_USERNAME, Validazione.MAX_USERNAME, Validazione.MIN_PASSWORD);
         nota("input.suggerimento_annulla");
         String username = console.chiediTesto(t("accesso.username"));
         return new Credenziali(username, chiediNuovaPassword());
     }
 
-    /** Chiede due volte la nuova password finché le due digitazioni coincidono. */
+    /**
+     * Chiede la nuova password, controllandola subito, poi la fa ripetere finché le due
+     * digitazioni coincidono.
+     */
     public String chiediNuovaPassword() {
         while (true) {
             String password = console.chiediPassword(t("password.nuova"));
+            try {
+                Validazione.password(password);
+            } catch (EccezioneDominio e) {
+                errore(e);
+                continue;
+            }
             String conferma = console.chiediPassword(t("password.conferma"));
             if (password.equals(conferma)) {
                 return password;
@@ -91,7 +100,7 @@ public final class VistaAccesso extends VistaBase {
     }
 
     public void primoAccesso() {
-        avviso("accesso.primo_accesso", ServizioAccesso.MIN_PASSWORD);
+        avviso("accesso.primo_accesso", Validazione.MIN_PASSWORD);
     }
 
     public void registrazioneCompletata(Utente utente) {
