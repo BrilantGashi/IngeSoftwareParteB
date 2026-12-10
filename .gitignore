@@ -1,0 +1,22 @@
+# Build
+target/
+bin/
+out/
+*.class
+
+# Database H2 locale e configurazione personale
+data/
+config/application.properties
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.metadata/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db

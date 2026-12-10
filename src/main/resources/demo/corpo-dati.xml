@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Corpo dati dimostrativo: luoghi reali della provincia di Brescia, volontari di fantasia.
+
+  Formato:
+    - periodo    dal/al nel formato giorno/mese; il periodo può scavalcare l'anno (es. 01/11 - 28/02).
+                 Se omesso, il tipo di visita è programmabile tutto l'anno.
+    - giorni     nomi dei giorni in italiano o in inglese, interi o abbreviati (es. "sabato domenica", "sat sun").
+    - orario     inizio HH:mm, durata in minuti (la visita deve terminare entro le 23:59).
+    - biglietto  si/no (facoltativo, predefinito: no).
+    - volontario password facoltativa: se omessa coincide con lo username; va cambiata al primo accesso.
+-->
+<corpoDati>
+    <ambitoTerritoriale provincia="Brescia">
+        <comune nome="Brescia" cap="25121"/>
+        <comune nome="Sirmione" cap="25019"/>
+        <comune nome="Gardone Riviera" cap="25083"/>
+        <comune nome="Capo di Ponte" cap="25044"/>
+        <comune nome="Rodengo Saiano" cap="25050"/>
+        <comune nome="Desenzano del Garda" cap="25015"/>
+        <comune nome="Iseo" cap="25049"/>
+    </ambitoTerritoriale>
+
+    <maxPersonePerIscrizione>4</maxPersonePerIscrizione>
+
+    <luoghi>
+        <luogo nome="Museo di Santa Giulia">
+            <descrizione>
+                Il museo della città, ospitato nel monastero benedettino di San Salvatore - Santa Giulia,
+                patrimonio UNESCO dal 2011 con l'area archeologica del Capitolium.
+            </descrizione>
+            <indirizzo tipo="Via" strada="dei Musei" civico="81/b" comune="Brescia"/>
+            <tipoVisita titolo="Santa Giulia: monastero e domus dell'Ortaglia">
+                <descrizione>
+                    Percorso tra il coro delle monache, la basilica di San Salvatore e le domus romane
+                    con i loro mosaici.
+                </descrizione>
+                <puntoIncontro>Biglietteria del museo</puntoIncontro>
+                <giorni>sabato domenica</giorni>
+                <orario inizio="10:00" durata="90"/>
+                <biglietto>si</biglietto>
+                <partecipanti min="4" max="20"/>
+                <volontari>
+                    <volontario username="mrossi"/>
+                    <volontario username="lbianchi"/>
+                </volontari>
+            </tipoVisita>
+            <tipoVisita titolo="La Vittoria Alata">
+                <descrizione>
+                    Incontro ravvicinato con la statua bronzea simbolo della città, nell'allestimento
+                    curato da Juan Navarro Baldeweg.
+                </descrizione>
+                <puntoIncontro>Ingresso del Capitolium, cella orientale</puntoIncontro>
+                <giorni>giovedì venerdì</giorni>
+                <orario inizio="17:00" durata="60"/>
+                <biglietto>si</biglietto>
+                <partecipanti min="3" max="15"/>
+                <volontari>
+                    <volontario username="lbianchi"/>
+                    <volontario username="gverdi"/>
+                </volontari>
+            </tipoVisita>
+        </luogo>
+
+        <luogo nome="Parco archeologico di Brescia romana">
+            <descrizione>
+                Il cuore della Brixia romana: il Capitolium del I secolo, il santuario repubblicano e il teatro.
+            </descrizione>
+            <indirizzo tipo="Via" strada="dei Musei" civico="55" comune="Brescia"/>
+            <tipoVisita titolo="Il Capitolium e il Teatro romano">
+                <descrizione>
+                    Dal santuario repubblicano agli affreschi ancora brillanti, fino alla cavea del teatro.
+                </descrizione>
+                <puntoIncontro>Scalinata del Capitolium</puntoIncontro>
+                <giorni>sabato domenica</giorni>
+                <orario inizio="15:00" durata="75"/>
+                <biglietto>si</biglietto>
+                <partecipanti min="5" max="20"/>
+                <volontari>
+                    <volontario username="mrossi"/>
+                    <volontario username="gverdi"/>
+                </volontari>
+            </tipoVisita>
+        </luogo>
+
+        <luogo nome="Castello di Brescia">
+            <descrizione>
+                Il "Falcone d'Italia", una delle più grandi fortezze urbane d'Europa, sul colle Cidneo.
+            </descrizione>
+            <indirizzo tipo="Via" strada="del Castello" civico="9" comune="Brescia"/>
+            <tipoVisita titolo="Mura, torri e bastioni">
+                <descrizione>Passeggiata lungo le mura veneziane con vista sulla città.</descrizione>
+                <puntoIncontro>Ponte levatoio, ingresso principale</puntoIncontro>
+                <periodo dal="01/03" al="31/10"/>
+                <giorni>domenica</giorni>
+                <orario inizio="10:30" durata="120"/>
+                <biglietto>no</biglietto>
+                <partecipanti min="6" max="30"/>
+                <volontari>
+                    <volontario username="fcolombo"/>
+                    <volontario username="sferrari"/>
+                </volontari>
+            </tipoVisita>
+            <tipoVisita titolo="Sotterranei e Strada del Soccorso">
+                <descrizione>Gallerie e camminamenti nascosti nel ventre del colle Cidneo.</descrizione>
+                <puntoIncontro>Piazzale della Locomotiva</puntoIncontro>
+                <periodo dal="01/04" al="30/09"/>
+                <giorni>sabato</giorni>
+                <orario inizio="16:00" durata="60"/>
+                <biglietto>si</biglietto>
+                <partecipanti min="4" max="12"/>
+                <volontari>
+                    <volontario username="sferrari"/>
+                </volontari>
+            </tipoVisita>
+            <tipoVisita titolo="Il Castello di sera">
+                <descrizione>Visita serale alla fortezza illuminata, con racconti di assedi e leggende.</descrizione>
+                <puntoIncontro>Ponte levatoio, ingresso principale</puntoIncontro>
+                <periodo dal="01/11" al="28/02"/>
+                <giorni>venerdì</giorni>
+                <orario inizio="20:30" durata="90"/>
+                <biglietto>no</biglietto>
+                <partecipanti min="5" max="25"/>
+                <volontari>
+                    <volontario username="fcolombo"/>
+                    <volontario username="mrossi"/>
+                </volontari>
+            </tipoVisita>
+        </luogo>
+
+        <luogo nome="Palazzo della Loggia">
+            <descrizione>
+                Sede del Comune dal Cinquecento, affacciato sulla piazza rinascimentale progettata dai veneziani.
+            </descrizione>
+            <indirizzo tipo="Piazza" strada="della Loggia" civico="1" comune="Brescia"/>
+            <tipoVisita titolo="Le piazze del centro storico">
+                <descrizione>Piazza della Loggia, piazza Paolo VI con i due Duomi e piazza della Vittoria.</descrizione>
+                <puntoIncontro>Sotto l'orologio astronomico</puntoIncontro>
+                <giorni>mercoledì sabato</giorni>
+                <orario inizio="10:00" durata="120"/>
+                <biglietto>no</biglietto>
+                <partecipanti min="5" max="25"/>
+                <volontari>
+                    <volontario username="aricci"/>
+                    <volontario username="lbianchi"/>
+                </volontari>
+            </tipoVisita>
+        </luogo>
+
+        <luogo nome="Grotte di Catullo">
+            <descrizione>
+                La più grande villa romana dell'Italia settentrionale, sulla punta della penisola di Sirmione.
+            </descrizione>
+            <indirizzo tipo="Piazzale" strada="Orti Manara" civico="4" comune="Sirmione"/>
+            <tipoVisita titolo="La villa romana sul lago">
+                <descrizione>Gli ambienti della villa e il grande uliveto affacciato sul Garda.</descrizione>
+                <puntoIncontro>Ingresso dell'area archeologica</puntoIncontro>
+                <periodo dal="01/03" al="31/10"/>
+                <giorni>martedì giovedì sabato</giorni>
+                <orario inizio="10:00" durata="90"/>
+                <biglietto>si</biglietto>
+                <partecipanti min="6" max="25"/>
+                <volontari>
+                    <volontario username="cgalli"/>
+                    <volontario username="emarino"/>
+                </volontari>
+            </tipoVisita>
+        </luogo>
+
+        <luogo nome="Il Vittoriale degli Italiani">
+            <descrizione>
+                La cittadella monumentale voluta da Gabriele d'Annunzio sulle rive del lago di Garda.
+            </descrizione>
+            <indirizzo tipo="Via" strada="Vittoriale" civico="12" comune="Gardone Riviera"/>
+            <tipoVisita titolo="La Prioria di d'Annunzio">
+                <descrizione>Le stanze della casa del poeta, tra cimeli, libri e luce filtrata.</descrizione>
+                <puntoIncontro>Piazzetta Dalmata</puntoIncontro>
+                <giorni>venerdì sabato domenica</giorni>
+                <orario inizio="11:00" durata="60"/>
+                <biglietto>si</biglietto>
+                <partecipanti min="4" max="12"/>
+                <volontari>
+                    <volontario username="emarino"/>
+                    <volontario username="cgalli"/>
+                </volontari>
+            </tipoVisita>
+            <tipoVisita titolo="Il parco e la nave Puglia">
+                <descrizione>Il parco monumentale, il teatro all'aperto e la prua della nave Puglia.</descrizione>
+                <puntoIncontro>Ingresso del parco</puntoIncontro>
+                <periodo dal="01/04" al="31/10"/>
+                <giorni>sabato domenica</giorni>
+                <orario inizio="15:30" durata="90"/>
+                <biglietto>si</biglietto>
+                <partecipanti min="6" max="25"/>
+                <volontari>
+                    <volontario username="emarino"/>
+                </volontari>
+            </tipoVisita>
+        </luogo>
+
+        <luogo nome="Incisioni rupestri di Naquane">
+            <descrizione>
+                Il parco nazionale con oltre cento rocce istoriate: il primo sito UNESCO italiano (1979).
+            </descrizione>
+            <indirizzo tipo="Località" strada="Naquane" comune="Capo di Ponte"/>
+            <tipoVisita titolo="Le incisioni della Valcamonica">
+                <descrizione>Dalla Grande Roccia ai "camuni" oranti: ottomila anni di segni sulla pietra.</descrizione>
+                <puntoIncontro>Biglietteria del parco</puntoIncontro>
+                <periodo dal="01/04" al="31/10"/>
+                <giorni>sabato domenica</giorni>
+                <orario inizio="14:30" durata="120"/>
+                <biglietto>si</biglietto>
+                <partecipanti min="5" max="25"/>
+                <volontari>
+                    <volontario username="aricci"/>
+                    <volontario username="sferrari"/>
+                </volontari>
+            </tipoVisita>
+        </luogo>
+
+        <luogo nome="Abbazia Olivetana di San Nicola">
+            <descrizione>Complesso monastico del XV secolo in Franciacorta, con tre chiostri e affreschi del Romanino.</descrizione>
+            <indirizzo tipo="Via" strada="Brescia" civico="83" comune="Rodengo Saiano"/>
+            <tipoVisita titolo="L'abbazia e i suoi chiostri">
+                <descrizione>La chiesa, i chiostri e il refettorio affrescato, nel silenzio della Franciacorta.</descrizione>
+                <puntoIncontro>Sagrato della chiesa</puntoIncontro>
+                <giorni>domenica</giorni>
+                <orario inizio="16:00" durata="60"/>
+                <biglietto>no</biglietto>
+                <partecipanti min="3" max="20"/>
+                <volontari>
+                    <volontario username="gverdi"/>
+                    <volontario username="aricci"/>
+                </volontari>
+            </tipoVisita>
+        </luogo>
+    </luoghi>
+</corpoDati>
