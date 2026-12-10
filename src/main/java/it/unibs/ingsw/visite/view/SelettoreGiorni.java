@@ -113,7 +113,7 @@ public final class SelettoreGiorni extends VistaBase {
         if (conPrecluse) {
             legenda.add(esempio(Marca.PRECLUSO) + t("selettore.legenda.preclusa"));
         }
-        console.scrivi(String.join("  ", legenda));
+        console.scrivi(stile().attenuato(t("selettore.legenda")) + " " + String.join("  ", legenda));
         console.scrivi(stile().attenuato(t("selettore.conteggio", selezionati.size(), selezionabili.size())));
     }
 }

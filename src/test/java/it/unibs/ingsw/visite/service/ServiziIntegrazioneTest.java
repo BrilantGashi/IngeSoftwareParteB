@@ -36,6 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Casi d'uso completi sui servizi applicativi con un vero database (H2 in memoria): ogni modifica deve
  * sopravvivere a un "riavvio", cioè a una nuova lettura del sistema dal database.
+ * Le stesse prove girano anche su MySQL con {@link ServiziMySqlTest}.
  */
 class ServiziIntegrazioneTest {
 
@@ -47,12 +48,25 @@ class ServiziIntegrazioneTest {
 
     @BeforeEach
     void nuovoDatabase() {
-        url = "jdbc:h2:mem:servizi-" + CONTATORE.incrementAndGet() + ";MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1";
+        url = nuovoUrl(CONTATORE.incrementAndGet());
+    }
+
+    /** Un database vuoto, diverso per ogni prova. */
+    protected String nuovoUrl(int numero) {
+        return "jdbc:h2:mem:servizi-" + numero + ";MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1";
+    }
+
+    protected String utente() {
+        return "sa";
+    }
+
+    protected String password() {
+        return "";
     }
 
     /** Come all'avvio dell'applicazione: schema, caricamento, servizi, primo configuratore. */
     private Servizi avvia(LocalDate oggi) {
-        Persistenza persistenza = new Persistenza(new Database(url, "sa", ""));
+        Persistenza persistenza = new Persistenza(new Database(url, utente(), password()));
         persistenza.prepara();
         Clock orologio = Clock.fixed(oggi.atTime(9, 30).toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
         Servizi servizi = Servizi.crea(persistenza.carica(), persistenza, CIFRATORE, orologio);
