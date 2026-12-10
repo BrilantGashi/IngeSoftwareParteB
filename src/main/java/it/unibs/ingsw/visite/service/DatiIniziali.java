@@ -4,6 +4,7 @@ import it.unibs.ingsw.visite.model.DatiTipoVisita;
 import it.unibs.ingsw.visite.model.TipoStrada;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Descrizione completa del corpo dati iniziale, indipendente da come è stata ottenuta
@@ -47,7 +48,7 @@ public record DatiIniziali(String provincia,
         return luoghi.stream()
                 .flatMap(l -> l.tipi().stream())
                 .flatMap(t -> t.volontari().stream())
-                .map(v -> v.username().strip().toLowerCase(java.util.Locale.ROOT))
+                .map(v -> v.username().strip().toLowerCase(Locale.ROOT))
                 .distinct()
                 .count();
     }

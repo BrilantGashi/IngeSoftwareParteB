@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
@@ -71,7 +72,7 @@ public final class VistaConfiguratore extends VistaBase {
 
     private String sequenzaFasi(FaseCiclo attuale) {
         return Arrays.stream(FaseCiclo.values()).map(f -> {
-            String nome = Testo.indivisibile(t("fase.breve." + f.name().toLowerCase(java.util.Locale.ROOT)));
+            String nome = Testo.indivisibile(t("fase.breve." + f.name().toLowerCase(Locale.ROOT)));
             if (f == attuale) {
                 return stile().gialloGrassetto(Testo.indivisibile(console.simboli().corrente() + " " + nome));
             }
@@ -89,7 +90,7 @@ public final class VistaConfiguratore extends VistaBase {
         }
         String dettaglio = Arrays.stream(StatoVisita.values())
                 .filter(s -> visite.getOrDefault(s, 0L) > 0)
-                .map(s -> msg().plurale("conteggio.stato." + s.name().toLowerCase(java.util.Locale.ROOT), visite.get(s)))
+                .map(s -> msg().plurale("conteggio.stato." + s.name().toLowerCase(Locale.ROOT), visite.get(s)))
                 .collect(Collectors.joining(", "));
         return " · " + msg().plurale("conteggio.visite", totale) + stile().attenuato(" (" + dettaglio + ")");
     }

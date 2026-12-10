@@ -3,6 +3,7 @@ package it.unibs.ingsw.visite.model;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 /**
@@ -21,7 +22,7 @@ public final class AmbitoTerritoriale extends Entita {
             throw new EccezioneDominio("err.ambito.nessun_comune");
         }
         List<Comune> ordinati = new ArrayList<>(comuni);
-        ordinati.sort(Comparator.comparing(c -> c.nome().toLowerCase(java.util.Locale.ROOT)));
+        ordinati.sort(Comparator.comparing(c -> c.nome().toLowerCase(Locale.ROOT)));
         for (int i = 1; i < ordinati.size(); i++) {
             if (Validazione.stessoNome(ordinati.get(i - 1).nome(), ordinati.get(i).nome())) {
                 throw new EccezioneDominio("err.ambito.comune_duplicato", ordinati.get(i).nome());
